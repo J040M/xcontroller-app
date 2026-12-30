@@ -58,6 +58,11 @@ const UPLOAD_ACTIVITY_TIMEOUT = 30_000
  */
 let inFlight = false
 
+/** True while an upload owns the link; other commands must wait. */
+export function isUploading(): boolean {
+    return inFlight
+}
+
 export interface UploadHandlers {
     /** Called for every `UploadProgress` frame the server streams. */
     onProgress?: (progress: UploadProgress) => void

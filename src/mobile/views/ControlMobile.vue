@@ -2,6 +2,8 @@
 import { computed, defineComponent, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { printer } from '../../init/client'
 import Three3DPrinter from '../../3d-render/3dprinter'
+import { usePrinterViz } from '../../composables/usePrinterViz'
+import { usePrinterPolling } from '../../composables/usePrinterPolling'
 import type { Axis } from '../../types/printer'
 
 /**
@@ -43,11 +45,14 @@ export default defineComponent({
     const canvasRef = ref<HTMLCanvasElement | null>(null)
     const canvasContainerRef = ref<HTMLDivElement | null>(null)
     const vizFailed = ref(false)
+    const { positionLive } = usePrinterPolling()
+    const { vizStatus, vizLabel } = usePrinterViz(fanPercent, positionLive)
 
     let viz: Three3DPrinter | null = null
     let resizeObserver: ResizeObserver | null = null
     let stopPositionWatch: (() => void) | null = null
     let stopDimensionsWatch: (() => void) | null = null
+    let stopStatusWatch: (() => void) | null = null
     let lastFanCommandTimer: ReturnType<typeof setTimeout> | null = null
 
     onMounted(() => {
@@ -62,7 +67,7 @@ export default defineComponent({
 
       try {
         viz = new Three3DPrinter(canvas, printer.printerInfo.dimensions)
-        viz.updatePosition(printer.axisPositions)
+        viz.updatePosition(printer.axisPositions, true)
       } catch (e) {
         console.error('3D viewer init failed; falling back to readout only', e)
         vizFailed.value = true
@@ -80,6 +85,8 @@ export default defineComponent({
         ([X, Y, Z]) => viz?.setDimensions({ X, Y, Z }),
       )
 
+      stopStatusWatch = watch(vizStatus, (status) => viz?.updateStatus(status), { immediate: true })
+
       resizeObserver = new ResizeObserver(() => {
         if (!container || !viz) return
         const rect = container.getBoundingClientRect()
@@ -94,6 +101,7 @@ export default defineComponent({
 
       stopPositionWatch?.()
       stopDimensionsWatch?.()
+      stopStatusWatch?.()
       resizeObserver?.disconnect()
       resizeObserver = null
       viz?.dispose()
@@ -148,7 +156,7 @@ export default defineComponent({
       printer,
       movementValue, stepOptions, extruderValue, extruderOptions,
       fanPercent, feedPercent, fanSegments, feedSegments,
-      canvasRef, canvasContainerRef, vizFailed,
+      canvasRef, canvasContainerRef, vizFailed, vizLabel,
       sendMovementCommand, setFanFromSegment, setFeedFromSegment,
     }
   },
@@ -191,6 +199,10 @@ export default defineComponent({
         <span class="text-[9px] font-code-sm uppercase tracking-[0.2em] text-primary-fixed-dim/80">
           {{ printer.printerInfo.dimensions.X }}×{{ printer.printerInfo.dimensions.Y }}×{{ printer.printerInfo.dimensions.Z }}
         </span>
+      </div>
+      <div class="pointer-events-none absolute top-2 right-2 flex items-center gap-1.5" :class="vizLabel.color">
+        <span class="text-[9px] font-code-sm uppercase tracking-[0.2em]">{{ vizLabel.text }}</span>
+        <span class="w-1.5 h-1.5 rounded-full bg-current" />
       </div>
     </div>
 

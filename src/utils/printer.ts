@@ -177,7 +177,8 @@ export default class Printer implements PrinterCommands {
      */
     @Printer.verifyConnection
     getAxisPosition(): void {
-        if (!this.printerInfo.homed) {
+        // A running print has homed itself, even if we connected after that.
+        if (!this.printerInfo.homed && this.printerInfo.printStatus.state !== 'printing') {
             console.error('Printer must be homed before getting axis position')
             return
         }
@@ -197,6 +198,18 @@ export default class Printer implements PrinterCommands {
         getTransport().sendCommand({
             message_type: 'GCommand',
             message: `M105`
+        })
+    }
+
+    /**
+     * Retrieves firmware name, version and capabilities
+     * @returns {void}
+     */
+    @Printer.verifyConnection
+    getFirmwareInfo(): void {
+        getTransport().sendCommand({
+            message_type: 'GCommand',
+            message: `M115`
         })
     }
 

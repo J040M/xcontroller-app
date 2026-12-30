@@ -43,6 +43,10 @@ export const printer = reactive(newPrinter)
 
 // --- transport dispatch -----------------------------------------------------
 
+// What a real answer looks like, matching the backend's M114 / M105 parsers.
+const POSITION_REPLY = /X:-?[\d.]+\s+Y:-?[\d.]+\s+Z:-?[\d.]+/
+const TEMPERATURE_REPLY = /T:-?\d+\.?\d*\s*\/-?\d+\.?\d*\s*B:-?\d+\.?\d*\s*\/-?\d+/
+
 function onMessage(incomingMessage: MessageEvent) {
     let message: MessageResponse
     try {
@@ -54,23 +58,35 @@ function onMessage(incomingMessage: MessageEvent) {
 
     switch (message.message_type) {
         case 'M114':
-            try {
-                const pos = JSON.parse(message.message)
-                printer.axisPositions.X = pos.x
-                printer.axisPositions.Y = pos.y
-                printer.axisPositions.Z = pos.z
-            } catch (e) {
-                console.error('M114 parse failed', e)
+            // A busy printer (heating, homing) replies without coordinates and
+            // the parser turns that into 0,0,0 — keep the last position then.
+            if (POSITION_REPLY.test(message.raw_message)) {
+                try {
+                    const pos = JSON.parse(message.message)
+                    printer.axisPositions.X = pos.x
+                    printer.axisPositions.Y = pos.y
+                    printer.axisPositions.Z = pos.z
+                } catch (e) {
+                    console.error('M114 parse failed', e)
+                }
             }
+            eventBus.emit('printer:m114', message.raw_message, POSITION_REPLY.test(message.raw_message))
             break
         case 'M105':
-            try {
-                // Merge the firmware's temperature payload over current state.
-                const temps = JSON.parse(message.message)
-                printer.temperatures = { ...printer.temperatures, ...temps }
-            } catch (e) {
-                console.error('M105 parse failed', e)
+            // Same as M114: no reading in the reply would come out as 0 °C.
+            if (TEMPERATURE_REPLY.test(message.raw_message)) {
+                try {
+                    // Merge the firmware's temperature payload over current state.
+                    const temps = JSON.parse(message.message)
+                    printer.temperatures = { ...printer.temperatures, ...temps }
+                } catch (e) {
+                    console.error('M105 parse failed', e)
+                }
             }
+            eventBus.emit('printer:m105', message.raw_message)
+            break
+        case 'M115':
+            eventBus.emit('printer:m115', message.raw_message)
             break
         case 'M20':
             eventBus.emit('printer:m20', message.message)

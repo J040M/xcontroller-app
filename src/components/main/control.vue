@@ -2,6 +2,8 @@
 import { computed, defineComponent, ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { printer } from '../../init/client';
 import Three3DPrinter from '../../3d-render/3dprinter.ts';
+import { usePrinterViz } from '../../composables/usePrinterViz';
+import { usePrinterPolling } from '../../composables/usePrinterPolling';
 import type { Axis } from '../../types/printer';
 
 export default defineComponent({
@@ -15,11 +17,14 @@ export default defineComponent({
         const feedPercent = ref(50)
         const canvasRef = ref<HTMLCanvasElement | null>(null)
         const canvasContainerRef = ref<HTMLDivElement | null>(null)
+        const { positionLive } = usePrinterPolling()
+        const { vizStatus, vizLabel } = usePrinterViz(fanPercent, positionLive)
 
         let viz: Three3DPrinter | null = null
         let resizeObserver: ResizeObserver | null = null
         let stopPositionWatch: (() => void) | null = null
         let stopDimensionsWatch: (() => void) | null = null
+        let stopStatusWatch: (() => void) | null = null
         let lastFanCommandTimer: ReturnType<typeof setTimeout> | null = null
 
         onMounted(() => {
@@ -27,8 +32,9 @@ export default defineComponent({
             const container = canvasContainerRef.value
             if (!canvas || !container) return
 
-            viz = new Three3DPrinter(canvas, printer.printerInfo.dimensions)
-            viz.updatePosition(printer.axisPositions)
+            // The X/Y/Z cards cover the left 192px of the viewport.
+            viz = new Three3DPrinter(canvas, printer.printerInfo.dimensions, { insetLeft: 192 })
+            viz.updatePosition(printer.axisPositions, true)
 
             // Live position updates: react to the printer store directly so we
             // don't have to drive a polling RAF in the component — the viz has
@@ -45,6 +51,8 @@ export default defineComponent({
                 ([X, Y, Z]) => viz?.setDimensions({ X, Y, Z }),
             )
 
+            stopStatusWatch = watch(vizStatus, (status) => viz?.updateStatus(status), { immediate: true })
+
             resizeObserver = new ResizeObserver(() => {
                 if (!container || !viz) return
                 const rect = container.getBoundingClientRect()
@@ -59,6 +67,7 @@ export default defineComponent({
 
             stopPositionWatch?.()
             stopDimensionsWatch?.()
+            stopStatusWatch?.()
             resizeObserver?.disconnect()
             resizeObserver = null
             viz?.dispose()
@@ -112,7 +121,7 @@ export default defineComponent({
         return {
             printer,
             movementValue, extruderValue, fanPercent, feedPercent,
-            fanSegments, feedSegments, canvasRef, canvasContainerRef,
+            fanSegments, feedSegments, canvasRef, canvasContainerRef, vizLabel,
             sendMovementCommand, setFanFromSegment, setFeedFromSegment,
         }
     },
@@ -139,6 +148,10 @@ export default defineComponent({
                 <span class="text-[9px] font-code-sm uppercase tracking-[0.25em] text-primary-fixed-dim/80">
                     Vol {{ printer.printerInfo.dimensions.X }}×{{ printer.printerInfo.dimensions.Y }}×{{ printer.printerInfo.dimensions.Z }} mm
                 </span>
+            </div>
+            <div class="pointer-events-none absolute top-3 right-3 flex items-center gap-2" :class="vizLabel.color">
+                <span class="text-[9px] font-code-sm uppercase tracking-[0.25em]">{{ vizLabel.text }}</span>
+                <span class="w-1.5 h-1.5 rounded-full bg-current" />
             </div>
 
             <!-- X/Y/Z position vertical overlay on the left of the viewport -->
