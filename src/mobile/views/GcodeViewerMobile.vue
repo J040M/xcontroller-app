@@ -214,6 +214,8 @@ export default defineComponent({
 </template>
 
 <style scoped>
+@reference '../../styles.css';
+
 .view-btn {
   @apply flex flex-col items-center justify-center gap-0.5 py-2 rounded border border-outline-variant/40 bg-surface-container-high text-on-surface-variant text-[9px] font-label-caps uppercase tracking-wider transition-colors;
 }

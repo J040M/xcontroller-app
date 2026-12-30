@@ -12,34 +12,36 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@fontsource/inter": "^5.2.8",
-    "@fontsource/jetbrains-mono": "^5.2.8",
+    "@fontsource/inter": "^6.0.1",
+    "@fontsource/jetbrains-mono": "^6.0.1",
     "@primeuix/themes": "^1.2.5",
     "@tauri-apps/api": "^2.11.0",
     "@tauri-apps/plugin-dialog": "^2.7.1",
-    "@tauri-apps/plugin-shell": "^2.3.5",
-    "@tauri-apps/plugin-updater": "^2.10.1",
     "chart.js": "^4.4.4",
-    "material-symbols": "^0.47.0",
-    "primeicons": "^8.0.0",
+    "material-symbols": "^0.51.0",
+    "primeicons": "^7.0.0",
     "primevue": "^4.1.0",
-    "three": "^0.185.1",
+    "three": "^0.188.0",
     "vue": "^3.3.4",
     "vue-i18n": "^11.4.4"
   },
   "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
     "@tauri-apps/cli": "^2.11.1",
-    "@types/three": "^0.185.4",
+    "@types/three": "^0.188.0",
     "@vitejs/plugin-vue": "^6.0.7",
     "@vue/test-utils": "^2.4.6",
-    "autoprefixer": "^10.5.0",
-    "happy-dom": "^20.9.0",
+    "happy-dom": "^21.0.4",
     "postcss": "^8.5.14",
-    "tailwindcss": "^3.4.19",
+    "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "vite": "^8.0.14",
-    "vitest": "^4.1.7",
+    "vitest": "^5.1.2",
     "vue-tsc": "^3.3.3"
   },
-  "resolutions": {}
+  "resolutions": {},
+  "overrides": {
+    "editorconfig": "^4.0.3",
+    "glob": "^15.0.20"
+  }
 }

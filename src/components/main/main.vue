@@ -48,6 +48,8 @@ export default defineComponent({
 </template>
 
 <style scoped>
+@reference '../../styles.css';
+
 .tactical-tabs :deep(.p-tablist) {
     background: theme('colors.surface');
     border-bottom: 1px solid theme('colors.outline-variant');

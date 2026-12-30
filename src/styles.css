@@ -6,13 +6,21 @@
 @import '@fontsource/jetbrains-mono/400.css';
 @import '@fontsource/jetbrains-mono/500.css';
 @import '@fontsource/jetbrains-mono/700.css';
-@import 'material-symbols/outlined.css';
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+/* Only scan the paths listed in tailwind.config.ts */
+@import 'tailwindcss' source(none);
+/* Layered so the icon sizing helper and text-* utilities below can override it */
+@import 'material-symbols/outlined.css' layer(base);
+@config '../tailwind.config.ts';
 
 @layer base {
+  /* Keep Tailwind 3 defaults that Tailwind 4 changed */
+  *, ::before, ::after, ::backdrop, ::file-selector-button {
+    border-color: theme('colors.gray.200');
+  }
+  button:not(:disabled), [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
   html, body, #app {
     height: 100%;
   }

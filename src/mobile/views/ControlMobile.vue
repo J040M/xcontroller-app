@@ -384,6 +384,8 @@ export default defineComponent({
 </template>
 
 <style scoped>
+@reference '../../styles.css';
+
 .jog-btn {
   @apply w-16 h-16 bg-surface-container-high border border-outline-variant/50 rounded-lg flex flex-col items-center justify-center transition-colors;
 }

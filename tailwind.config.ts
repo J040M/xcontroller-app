@@ -82,6 +82,10 @@ export default {
         xl: '1.5rem',
         full: '9999px',
       },
+      // Tailwind 4 doubled `sm`; keep the Tailwind 3 value.
+      blur: {
+        sm: '4px',
+      },
       spacing: {
         unit: '4px',
         gutter: '16px',

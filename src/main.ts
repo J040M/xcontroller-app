@@ -90,6 +90,12 @@ app.use(PrimeVue, {
         preset: TacticalAura,
         options: {
             darkModeSelector: '.dark',
+            // Tailwind 4 uses native cascade layers; unlayered PrimeVue styles
+            // would override every utility class.
+            cssLayer: {
+                name: 'primevue',
+                order: 'theme, base, primevue, components, utilities',
+            },
         },
     },
     ripple: false,
