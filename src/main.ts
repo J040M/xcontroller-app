@@ -8,8 +8,8 @@ import "./styles.css";
  * PrimeVue theme configuration
  */
 import PrimeVue from 'primevue/config';
-import Aura from '@primevue/themes/aura';
-import { definePreset } from '@primevue/themes';
+import Aura from '@primeuix/themes/aura';
+import { definePreset } from '@primeuix/themes';
 
 /**
  * Tactical preset: re-skins Aura to the Industrial Cyberpunk tokens so that
@@ -90,6 +90,12 @@ app.use(PrimeVue, {
         preset: TacticalAura,
         options: {
             darkModeSelector: '.dark',
+            // Tailwind 4 uses native cascade layers; unlayered PrimeVue styles
+            // would override every utility class.
+            cssLayer: {
+                name: 'primevue',
+                order: 'theme, base, primevue, components, utilities',
+            },
         },
     },
     ripple: false,

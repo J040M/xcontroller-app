@@ -77,8 +77,16 @@ export default class WebSocketTransport extends EventEmitter implements ITranspo
             this.wsClient.onerror = null
             this.wsClient.onmessage = null
             this.wsClient.close()
+            // We just nulled the old socket's `onclose`, so its close won't emit
+            // 'disconnected'. Surface it ourselves so in-flight consumers (e.g. a
+            // running upload) settle instead of hanging, and reset the status.
+            if (this._connectionStatus) {
+                this._connectionStatus = false
+                this.emit('disconnected', 'disconnected')
+            }
         }
 
+        this._connectionStatus = false
         this._hasAttemptedConnection = true
         this._authPending = false
         this.wsClient = new WebSocket(this._wsURL, protocols)
@@ -100,7 +108,7 @@ export default class WebSocketTransport extends EventEmitter implements ITranspo
      * file body after an `UploadBegin`/`UploadAck` exchange. Returns false
      * when the socket isn't open so the caller can abort the transfer.
      */
-    sendBinary(data: ArrayBuffer | ArrayBufferView): boolean {
+    sendBinary(data: ArrayBuffer | ArrayBufferView<ArrayBuffer>): boolean {
         if (!this.wsClient || this.wsClient.readyState !== WebSocket.OPEN) return false
         this.wsClient.send(data)
         return true
